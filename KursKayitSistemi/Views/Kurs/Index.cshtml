@@ -1,0 +1,160 @@
+﻿@model IEnumerable<KursKayitSistemi.Models.Kurs>
+@{
+    var kayitliKurslarList = ViewBag.KayitliKurslar as IEnumerable<KursKayitSistemi.Models.Basvuru>;
+}
+
+<div class="container mt-4">
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Hata"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Basari"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["Basari"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="text-primary fw-bold mb-0">Kurs Kayıt Sistemi</h2>
+                    <p class="text-muted mb-0">Sistemdeki kursları inceleyip başvurunuzu yapabilirsiniz.</p>
+                </div>
+
+                <form method="get" asp-action="Index" class="d-flex align-items-center bg-light p-2 rounded shadow-sm border">
+                    <label class="me-2 fw-bold text-secondary text-nowrap">Eğitmene Göre:</label>
+                    <select name="egitmenId" class="form-select form-select-sm" asp-items="ViewBag.Egitmenler" onchange="this.form.submit()">
+                        <option value="">-- Tümünü Göster --</option>
+                    </select>
+                </form>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <table class="table table-hover table-striped mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Kurs Adı</th>
+                                <th>Eğitmen</th>
+                                <th class="text-center">Kontenjan</th>
+                                <th class="text-center">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var item in Model)
+                                {
+                                    bool zatenKayitli = kayitliKurslarList != null && kayitliKurslarList.Any(b => b.KursId == item.Id);
+
+                                    <tr>
+                                        <td class="align-middle fw-bold text-primary">@item.KursAdi</td>
+                                        <td class="align-middle">@item.Egitmen?.AdSoyad</td>
+                                        <td class="align-middle text-center">
+                                            @{
+                                                int basvuruSayisi = item.Basvurular != null ? item.Basvurular.Count : 0;
+                                                int kalan = item.Kontenjan - basvuruSayisi;
+                                            }
+                                            @if (kalan > 0)
+                                            {
+                                                <span class="badge bg-info text-dark rounded-pill px-3 py-2">@kalan Yer Var</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger rounded-pill px-3 py-2">Dolu</span>
+                                            }
+                                        </td>
+                                        <td class="align-middle text-center">
+
+                                            @if (zatenKayitli)
+                                            {
+                                                <button class="btn btn-success btn-sm fw-bold px-3 shadow-sm" disabled>
+                                                    <i class="fas fa-check-circle me-1"></i> Başvuru Tamamlandı
+                                                </button>
+                                            }
+                                            else if (kalan > 0)
+                                            {
+                                                <form asp-controller="Kurs" asp-action="BasvuruYap" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Bu kursa başvurmak istediğinize emin misiniz?');">
+                                                    <button type="submit" class="btn btn-primary btn-sm fw-bold px-3 shadow-sm">
+                                                        Hemen Başvur
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn btn-secondary btn-sm fw-bold px-3" disabled>Kayıt Kapalı</button>
+                                            }
+
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">Seçtiğiniz eğitmene ait kurs bulunamadı.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            @if (User.Identity == null || !User.Identity.IsAuthenticated)
+            {
+                <div class="card border-warning shadow-sm mt-2">
+                    <div class="card-body text-center p-4">
+                        <h5 class="text-warning fw-bold mb-3">Kayıt Yaptırmak İster Misiniz?</h5>
+                        <p class="text-muted small mb-4">Kurslara başvuru yapabilmek ve kayıtlarınızı takip edebilmek için sisteme giriş yapmalısınız.</p>
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-warning fw-bold w-100 text-dark">Giriş Yap / Kayıt Ol</a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                @if (kayitliKurslarList != null)
+                {
+                    <div class="card shadow-sm border-0 mt-2">
+                        <div class="card-header bg-primary text-white fw-bold">
+                            <i class="fas fa-bookmark me-2"></i> Kayıtlı Olduğum Kurslar
+                        </div>
+                        <ul class="list-group list-group-flush">
+                            @foreach (var basvuru in kayitliKurslarList)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                    <div>
+                                        <div class="fw-bold text-dark mb-1">@basvuru.Kurs?.KursAdi</div>
+                                        <div class="small text-muted"><i class="fas fa-chalkboard-teacher me-1"></i> @basvuru.Kurs?.Egitmen?.AdSoyad</div>
+                                    </div>
+
+                                    <form asp-controller="Kurs" asp-action="BasvuruIptal" asp-route-id="@basvuru.Id" method="post" onsubmit="return confirm('Bu kurstan kaydınızı silmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Kaydı İptal Et">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </form>
+                                </li>
+                            }
+
+                            @if (!kayitliKurslarList.Any())
+                            {
+                                <li class="list-group-item text-muted text-center py-4">
+                                    <i class="fas fa-info-circle fs-4 mb-2 d-block text-secondary"></i>
+                                    Henüz bir kursa kayıt olmadınız.
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

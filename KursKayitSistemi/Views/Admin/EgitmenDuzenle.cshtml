@@ -1,0 +1,28 @@
+﻿@model KursKayitSistemi.Models.Egitmen
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-warning text-dark fw-bold fs-5 py-3">
+                    <i class="fas fa-edit me-2"></i> Eğitmen Bilgilerini Düzenle
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="EgitmenDuzenle" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        
+                        <div class="mb-4">
+                            <label asp-for="AdSoyad" class="form-label fw-bold text-secondary">Eğitmen Adı Soyadı</label>
+                            <input asp-for="AdSoyad" class="form-control form-control-lg" placeholder="Örn: Mesut Aydemir" required />
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <a asp-action="EgitmenYonetimi" class="btn btn-outline-secondary fw-bold px-4">Vazgeç</a>
+                            <button type="submit" class="btn btn-success fw-bold px-4">Değişiklikleri Kaydet</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
