@@ -1,70 +1,87 @@
-# 📚 Kurs Kayıt Sistemi / Course Registration System
+<h1 align="center">Course Registration System</h1>
 
-![NET Core](https://img.shields.io/badge/.NET%20Core-8.0-512BD4?style=for-the-badge&logo=dotnet)
-![Entity Framework Core](https://img.shields.io/badge/Entity%20Framework%20Core-EF%208-512BD4?style=for-the-badge)
-![SQL Server](https://img.shields.io/badge/MS%20SQL%20Server-LocalDB-CC292B?style=for-the-badge&logo=microsoftsqlserver)
-![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap)
+<p align="center">
+  A course registration and management web application built with ASP.NET Core MVC.<br>
+  Students browse and apply to courses; administrators manage courses, instructors and applications.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet&logoColor=white" />
+  <img src="https://img.shields.io/badge/ASP.NET_Core-MVC-512BD4?style=flat-square&logo=dotnet&logoColor=white" />
+  <img src="https://img.shields.io/badge/EF_Core-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" />
+  <img src="https://img.shields.io/badge/C%23-512BD4?style=flat-square&logo=csharp&logoColor=white" />
+</p>
 
 ---
 
-## 🇹🇷 Türkçe
+## Overview
 
-### 📌 Proje Hakkında
-Bu proje, bir eğitim kurumundaki kurs kayıt süreçlerini dijitalleştirmek amacıyla geliştirilmiş ASP.NET Core MVC tabanlı bir otomasyon sistemidir. Öğrencilerin aktif kursları inceleyerek başvuru yapmasını, sistemin kontenjan takibini anlık yürütmesini ve yöneticilerin (admin) tüm eğitmen, kurs ve başvuruları merkezi bir panelden yönetmesini sağlar.
+The system separates two roles:
 
-### ✨ Öne Çıkan Özellikler
-* **Kurs & Eğitmen Yönetimi:** Kurs ekleme, güncelleme, silme ve eğitmen atama.
-* **Dinamik Kontenjan Takibi:** Kontenjanı dolan kursların otomatik olarak başvuruya kapanması.
-* **Mükerrer Kayıt Engeli:** Bir öğrencinin aynı kursa birden fazla kez kaydolmasının önlenmesi.
-* **Gelişmiş Filtreleme ve Arama:** Öğrenci numarası, kurs adı veya eğitmene göre anlık filtreleme.
-* **Sayfalama (Pagination):** Yoğun veri akışında performanslı listeleme (15 kayıt/sayfa).
-* **Güvenlik & Doğrulama:** Client ve Server taraflı veri doğrulama (Validation) ve işlem onay pencereleri.
+- **Students** register an account, browse the course catalogue, and submit an application to a course.
+- **Administrators** sign in to a management area where they can create and edit courses, manage the instructor roster, and review incoming applications.
 
-### 🔑 Yönetici (Admin) Giriş Bilgileri
-Sistemin admin/yönetici paneline erişmek için öğrenci giriş ekranında aşağıdaki bilgileri kullanabilirsiniz:
-* **Kullanıcı Adı:** `admin`
-* **Şifre:** `1234`
+Data is persisted with **Entity Framework Core** against a **SQLite** database, with schema changes tracked through EF migrations.
 
-### 🛠️ Kullanılan Teknolojiler
-* **Backend:** C#, ASP.NET Core MVC (.NET 8)
-* **Veritabanı & ORM:** MS SQL Server (LocalDB), Entity Framework Core (Code-First)
-* **Frontend:** HTML5, CSS3, JavaScript, Bootstrap 5
+## Features
 
-### 🚀 Kurulum Adımları
-1. Projeyi bilgisayarınıza klonlayın:
-   ```bash
-   git clone [https://github.com/kullanici-adiniz/KursKayitSistemi.git](https://github.com/kullanici-adiniz/KursKayitSistemi.git)
-   cd KursKayitSistemi
+| Area | Capability |
+|---|---|
+| Accounts | Registration and login (`AccountController`) |
+| Catalogue | Browse available courses with details (`KursController`) |
+| Applications | Submit an application to a course, with confirmation (`BasvuruController`) |
+| Admin — Courses | Create, edit and list courses (`KursEkle`, `KursDuzenle`, `KursYonetimi`) |
+| Admin — Instructors | Create, edit and list instructors (`EgitmenEkle`, `EgitmenDuzenle`, `EgitmenYonetimi`) |
+| Admin — Applications | Review submitted applications (`BasvuruListesi`) |
 
+## Tech Stack
 
-## ENG English
+- **ASP.NET Core MVC** (.NET 10) — controllers, Razor views, view models
+- **Entity Framework Core** with **SQLite** — `AppDbContext`, code-first migrations
+- **Razor / Bootstrap** — server-rendered views with a shared layout
 
-📌 About The Project
-This project is an ASP.NET Core MVC-based web application designed to digitize course registration processes for educational institutes. It enables students to view active courses and register, while automatically tracking available quotas and providing admins with a centralized management panel for instructors, courses, and applications.
+## Project Structure
 
-✨ Key Features
-Course & Instructor Management: Full CRUD operations for courses and instructors.
+```
+KursKayitSistemi/
+├── Controllers/        Account, Admin, Basvuru (applications), Home, Kurs (courses)
+├── Models/             AppDbContext, Kurs, Ogrenci (student), Egitmen (instructor), Basvuru
+├── ViewModels/         KursBasvuruViewModel
+├── Views/              Razor views per controller + shared layout
+├── Migrations/         EF Core schema history
+└── appsettings.json    Connection string
+```
 
-Dynamic Capacity Tracking: Automatically closes registrations when course quotas are filled.
+## Data Model
 
-Duplicate Registration Prevention: Prevents students from registering for the same course multiple times.
+| Entity | Purpose |
+|---|---|
+| `Kurs` | A course offered in the catalogue |
+| `Egitmen` | An instructor who can be assigned to courses |
+| `Ogrenci` | A registered student |
+| `Basvuru` | A student's application to a course |
 
-Advanced Filtering & Search: Search and filter by student ID, course name, or instructor.
+## Getting Started
 
-Pagination: Smooth and performant data listing (15 records per page).
+**Requirements:** [.NET SDK 10.0+](https://dotnet.microsoft.com/download)
 
-Validation & Security: Server/Client-side data validations and confirmation dialogs.
+```bash
+git clone https://github.com/kutsibalci/Course-Registration-System.git
+cd Course-Registration-System/KursKayitSistemi
 
-🔑 Admin Credentials
-To access the admin panel, use the following credentials on the student login page:
+dotnet restore
+dotnet ef database update     # creates KursSistemi.db from the migrations
+dotnet run
+```
 
-Username: admin
+The app starts on the URL printed in the console (see `Properties/launchSettings.json`).
 
-Password: 1234
+## Notes
 
-🛠️ Tech Stack
-Backend: C#, ASP.NET Core MVC (.NET 8)
+Built as a learning project to work through the full ASP.NET Core MVC stack — routing,
+controllers and view models, EF Core migrations, and separating a public area from an
+authenticated admin area.
 
-Database & ORM: MS SQL Server (LocalDB), Entity Framework Core (Code-First)
+---
 
-Frontend: HTML5, CSS3, JavaScript, Bootstrap 5
+<p align="center"><sub>Built by <a href="https://github.com/kutsibalci">Hüseyin Kutsi Balcı</a></sub></p>
