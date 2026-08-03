@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow-lg border-0 rounded-lg mt-5">
+            <div class="card-header bg-success text-white text-center py-3">
+                <h4 class="mb-0">📝 Yeni Öğrenci Kaydı</h4>
+            </div>
+            <div class="card-body p-4">
+                @if (ViewBag.KayitHata != null)
+                {
+                    <div class="alert alert-danger">@ViewBag.KayitHata</div>
+                }
+
+                <form asp-action="Register" method="post">
+                    <div class="form-group mb-3">
+                        <label class="fw-bold mb-1">Öğrenci Numarası</label>
+                        <input type="text" name="OgrenciNo" class="form-control" required />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="fw-bold mb-1">Adınız Soyadınız</label>
+                        <input type="text" name="AdSoyad" class="form-control" required />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="fw-bold mb-1">Email Adresi</label>
+                        <input type="email" name="Email" class="form-control" required />
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="fw-bold mb-1">Sisteme Giriş Şifreniz</label>
+                        <input type="password" name="Sifre" class="form-control" required />
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 py-2 fw-bold">Kayıt Ol</button>
+                </form>
+            </div>
+            <div class="card-footer text-center py-3 bg-light">
+                <div class="small">
+                    Zaten hesabınız var mı? <a asp-action="Login" class="fw-bold text-primary text-decoration-none">Giriş Yapın</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

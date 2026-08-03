@@ -1,0 +1,86 @@
+body {
+    background-color: #f8f9fc;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #333;
+}
+
+.navbar {
+    background-color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+    padding: 1rem 0;
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
+}
+
+.card {
+    border: none !important;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+    /* Transform kaldırıldı, sadece gölge değişimi bırakıldı */
+    transition: box-shadow 0.3s ease;
+}
+
+    .card:hover {
+        /* Yukarı zıplama hareketi (transform: translateY) tamamen kaldırıldı */
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    }
+
+.card-header {
+    border-top-left-radius: 12px !important;
+    border-top-right-radius: 12px !important;
+    border-bottom: none;
+}
+
+.btn {
+    border-radius: 8px;
+    /* Transform kaldırıldı */
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    letter-spacing: 0.3px;
+}
+
+    .btn:hover {
+        /* Yukarı zıplama hareketi tamamen kaldırıldı */
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+.table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+    .table thead th {
+        border-bottom: 2px solid #e3e6f0;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        color: #5a5c69;
+    }
+
+.table-hover tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+    .table-hover tbody tr:hover {
+        background-color: #f1f3f5;
+    }
+
+.form-control, .form-select {
+    border-radius: 8px;
+    border: 1px solid #d1d3e2;
+    padding: 0.6rem 1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .form-control:focus, .form-select:focus {
+        border-color: #bac8f3;
+        box-shadow: 0 0 0 0.25rem rgba(78, 115, 223, 0.25);
+    }
+
+.badge {
+    padding: 0.5em 0.8em;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
