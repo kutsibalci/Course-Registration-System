@@ -1,0 +1,4 @@
+# Third-party client libraries shipped with the ASP.NET Core template.
+# Excluded from GitHub's language statistics so the repository is reported
+# as the C# project it is, rather than as Bootstrap and jQuery.
+KursKayitSistemi/wwwroot/lib/** linguist-vendored
