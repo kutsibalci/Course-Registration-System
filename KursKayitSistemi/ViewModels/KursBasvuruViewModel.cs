@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace KursKayitSistemi.ViewModels;
 
@@ -10,9 +10,9 @@ public class KursBasvuruViewModel
     public string? EgitmenAdi { get; set; }
 
     [Required(ErrorMessage = "Lütfen adınızı ve soyadınızı giriniz.")]
-    public string OgrenciAdSoyad { get; set; }
+    public string OgrenciAdSoyad { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Lütfen email adresinizi giriniz.")]
     [EmailAddress(ErrorMessage = "Geçerli bir email formatı giriniz.")]
-    public string OgrenciEmail { get; set; }
+    public string OgrenciEmail { get; set; } = string.Empty;
 }
