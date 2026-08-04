@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build-and-test:
+    name: Build & test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+          restore-keys: ${{ runner.os }}-nuget-
+
+      - name: Restore
+        run: dotnet restore KursKayitSistemi.slnx
+
+      - name: Build
+        run: dotnet build KursKayitSistemi.slnx --no-restore --configuration Release
+
+      - name: Test
+        run: >
+          dotnet test KursKayitSistemi.slnx
+          --no-build
+          --configuration Release
+          --logger "trx;LogFileName=test-results.trx"
+          --collect:"XPlat Code Coverage"
+          --results-directory ./TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: ./TestResults
+          retention-days: 7
+
+  vulnerable-packages:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore KursKayitSistemi.slnx
+
+      # Transitive dependencies are included: the SQLite native bundle reached this project
+      # through EF Core, not through anything declared here.
+      - name: Fail on known vulnerable packages
+        run: |
+          dotnet list KursKayitSistemi.slnx package --vulnerable --include-transitive 2>&1 | tee audit.log
+          if grep -q -E '(Yüksek|High|Critical|Moderate)' audit.log; then
+            echo "::error::Bilinen güvenlik açığı olan paket bulundu."
+            exit 1
+          fi
+          echo "Açık bulunamadı."
