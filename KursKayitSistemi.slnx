@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="KursKayitSistemi/KursKayitSistemi.csproj" />
+  <Project Path="KursKayitSistemi.Tests/KursKayitSistemi.Tests.csproj" />
 </Solution>
