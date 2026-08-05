@@ -15,7 +15,7 @@ namespace KursKayitSistemi.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.7");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.10");
 
             modelBuilder.Entity("KursKayitSistemi.Models.Basvuru", b =>
                 {
@@ -34,9 +34,10 @@ namespace KursKayitSistemi.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("KursId");
-
                     b.HasIndex("OgrenciId");
+
+                    b.HasIndex("KursId", "OgrenciId")
+                        .IsUnique();
 
                     b.ToTable("Basvurular");
                 });
@@ -49,9 +50,13 @@ namespace KursKayitSistemi.Migrations
 
                     b.Property<string>("AdSoyad")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AdSoyad")
+                        .IsUnique();
 
                     b.ToTable("Egitmenler");
                 });
@@ -65,16 +70,23 @@ namespace KursKayitSistemi.Migrations
                     b.Property<int>("EgitmenId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("KayitliSayisi")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Kontenjan")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("KursAdi")
                         .IsRequired()
+                        .HasMaxLength(150)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
                     b.HasIndex("EgitmenId");
+
+                    b.HasIndex("KursAdi")
+                        .IsUnique();
 
                     b.ToTable("Kurslar");
                 });
@@ -87,23 +99,62 @@ namespace KursKayitSistemi.Migrations
 
                     b.Property<string>("AdSoyad")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Email")
                         .IsRequired()
+                        .HasMaxLength(150)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("OgrenciNo")
                         .IsRequired()
+                        .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Sifre")
+                    b.Property<string>("SifreHash")
                         .IsRequired()
+                        .HasMaxLength(256)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("OgrenciNo")
+                        .IsUnique();
+
                     b.ToTable("Ogrenciler");
+                });
+
+            modelBuilder.Entity("KursKayitSistemi.Models.Yonetici", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AdSoyad")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("KullaniciAdi")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SifreHash")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KullaniciAdi")
+                        .IsUnique();
+
+                    b.ToTable("Yoneticiler");
                 });
 
             modelBuilder.Entity("KursKayitSistemi.Models.Basvuru", b =>
@@ -115,7 +166,7 @@ namespace KursKayitSistemi.Migrations
                         .IsRequired();
 
                     b.HasOne("KursKayitSistemi.Models.Ogrenci", "Ogrenci")
-                        .WithMany()
+                        .WithMany("Basvurular")
                         .HasForeignKey("OgrenciId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -130,7 +181,7 @@ namespace KursKayitSistemi.Migrations
                     b.HasOne("KursKayitSistemi.Models.Egitmen", "Egitmen")
                         .WithMany("Kurslar")
                         .HasForeignKey("EgitmenId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Egitmen");
@@ -142,6 +193,11 @@ namespace KursKayitSistemi.Migrations
                 });
 
             modelBuilder.Entity("KursKayitSistemi.Models.Kurs", b =>
+                {
+                    b.Navigation("Basvurular");
+                });
+
+            modelBuilder.Entity("KursKayitSistemi.Models.Ogrenci", b =>
                 {
                     b.Navigation("Basvurular");
                 });

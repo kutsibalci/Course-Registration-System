@@ -1,4 +1,5 @@
-﻿@{
+@model GirisViewModel
+@{
     ViewData["Title"] = "Giriş Yap";
 }
 
@@ -9,23 +10,24 @@
                 <h4 class="mb-0">🔒 Sisteme Giriş Yap</h4>
             </div>
             <div class="card-body p-4">
-                @if (ViewBag.Hata != null)
-                {
-                    <div class="alert alert-danger">@ViewBag.Hata</div>
-                }
                 @if (TempData["KayitBasarili"] != null)
                 {
                     <div class="alert alert-success">@TempData["KayitBasarili"]</div>
                 }
 
-                <form asp-action="Login" method="post">
+                <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                    <div asp-validation-summary="All" class="alert alert-danger" role="alert"
+                         style="@(ViewData.ModelState.IsValid ? "display:none" : "")"></div>
+
                     <div class="form-group mb-3">
-                        <label class="fw-bold mb-1">Öğrenci Numarası / Kullanıcı Adı</label>
-                        <input type="text" name="kullaniciAdi" class="form-control" placeholder="Numaranızı giriniz..." required />
+                        <label asp-for="KullaniciAdi" class="fw-bold mb-1"></label>
+                        <input asp-for="KullaniciAdi" class="form-control" placeholder="Numaranızı giriniz..." autocomplete="username" />
+                        <span asp-validation-for="KullaniciAdi" class="text-danger small"></span>
                     </div>
                     <div class="form-group mb-4">
-                        <label class="fw-bold mb-1">Şifre</label>
-                        <input type="password" name="sifre" class="form-control" placeholder="Şifrenizi giriniz..." required />
+                        <label asp-for="Sifre" class="fw-bold mb-1"></label>
+                        <input asp-for="Sifre" class="form-control" placeholder="Şifrenizi giriniz..." autocomplete="current-password" />
+                        <span asp-validation-for="Sifre" class="text-danger small"></span>
                     </div>
                     <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Giriş Yap</button>
                 </form>
@@ -38,3 +40,7 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

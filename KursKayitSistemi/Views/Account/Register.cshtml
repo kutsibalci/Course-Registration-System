@@ -1,4 +1,5 @@
-﻿@{
+@model KayitViewModel
+@{
     ViewData["Title"] = "Kayıt Ol";
 }
 
@@ -9,27 +10,30 @@
                 <h4 class="mb-0">📝 Yeni Öğrenci Kaydı</h4>
             </div>
             <div class="card-body p-4">
-                @if (ViewBag.KayitHata != null)
-                {
-                    <div class="alert alert-danger">@ViewBag.KayitHata</div>
-                }
-
                 <form asp-action="Register" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"
+                         style="@(ViewData.ModelState.IsValid ? "display:none" : "")"></div>
+
                     <div class="form-group mb-3">
-                        <label class="fw-bold mb-1">Öğrenci Numarası</label>
-                        <input type="text" name="OgrenciNo" class="form-control" required />
+                        <label asp-for="OgrenciNo" class="fw-bold mb-1"></label>
+                        <input asp-for="OgrenciNo" class="form-control" />
+                        <span asp-validation-for="OgrenciNo" class="text-danger small"></span>
                     </div>
                     <div class="form-group mb-3">
-                        <label class="fw-bold mb-1">Adınız Soyadınız</label>
-                        <input type="text" name="AdSoyad" class="form-control" required />
+                        <label asp-for="AdSoyad" class="fw-bold mb-1"></label>
+                        <input asp-for="AdSoyad" class="form-control" />
+                        <span asp-validation-for="AdSoyad" class="text-danger small"></span>
                     </div>
                     <div class="form-group mb-3">
-                        <label class="fw-bold mb-1">Email Adresi</label>
-                        <input type="email" name="Email" class="form-control" required />
+                        <label asp-for="Email" class="fw-bold mb-1"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="email" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
                     </div>
                     <div class="form-group mb-4">
-                        <label class="fw-bold mb-1">Sisteme Giriş Şifreniz</label>
-                        <input type="password" name="Sifre" class="form-control" required />
+                        <label asp-for="Sifre" class="fw-bold mb-1"></label>
+                        <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="Sifre" class="text-danger small"></span>
+                        <div class="form-text">En az 8 karakter.</div>
                     </div>
                     <button type="submit" class="btn btn-success w-100 py-2 fw-bold">Kayıt Ol</button>
                 </form>
@@ -42,3 +46,7 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

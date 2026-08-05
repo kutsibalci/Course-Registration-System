@@ -1,67 +1,62 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using KursKayitSistemi.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using KursKayitSistemi.Models;
-using System.Linq;
 
 namespace KursKayitSistemi.Controllers;
 
-[Authorize] 
+/// <summary>
+/// Alternative entry point for enrolment. It used to carry a second, weaker copy of the
+/// logic in <see cref="KursController"/> — it never checked capacity at all — so both now
+/// call the same service.
+/// </summary>
+[Authorize(Roles = Roller.Ogrenci)]
 public class BasvuruController : Controller
 {
-    private readonly AppDbContext _context;
+    private readonly IEnrollmentService _enrollment;
 
-    public BasvuruController(AppDbContext context)
+    public BasvuruController(IEnrollmentService enrollment)
     {
-        _context = context;
+        _enrollment = enrollment;
     }
 
     [HttpPost]
-    public IActionResult Yap(int kursId)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Yap(int kursId, CancellationToken ct = default)
     {
-        var kullaniciAdi = User.Identity!.Name;
+        if (User.GetUserId() is not int ogrenciId)
+            return Forbid();
 
-        var ogrenci = _context.Ogrenciler.FirstOrDefault(o => o.AdSoyad == kullaniciAdi || o.OgrenciNo == kullaniciAdi);
+        var result = await _enrollment.ApplyAsync(kursId, ogrenciId, ct);
 
-        if (ogrenci != null)
+        if (result.Success)
+            return RedirectToAction(nameof(Basarili));
+
+        TempData["Hata"] = result.Error switch
         {
-            var mevcutBasvuru = _context.Basvurular.FirstOrDefault(b => b.KursId == kursId && b.OgrenciId == ogrenci.Id);
+            EnrollmentError.KursBulunamadi => "Kurs bulunamadı.",
+            EnrollmentError.ZatenKayitli => "Bu kursa zaten kayıtlısınız!",
+            EnrollmentError.KontenjanDolu => "Maalesef bu kursun kontenjanı dolmuştur!",
+            _ => "Başvuru tamamlanamadı."
+        };
 
-            if (mevcutBasvuru == null)
-            {
-                var basvuru = new Basvuru
-                {
-                    KursId = kursId,
-                    OgrenciId = ogrenci.Id
-                };
-
-                _context.Basvurular.Add(basvuru);
-                _context.SaveChanges();
-            }
-        }
-
-        return RedirectToAction("Index", "Kurs");
+        return RedirectToAction(nameof(KursController.Index), "Kurs");
     }
 
-   
     [HttpPost]
-    public IActionResult IptalEt(int kursId)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> IptalEt(int basvuruId, CancellationToken ct = default)
     {
-        var kullaniciAdi = User.Identity!.Name;
+        if (User.GetUserId() is not int ogrenciId)
+            return Forbid();
 
-        var ogrenci = _context.Ogrenciler.FirstOrDefault(o => o.AdSoyad == kullaniciAdi || o.OgrenciNo == kullaniciAdi);
+        var result = await _enrollment.CancelAsync(basvuruId, ogrenciId, ct);
 
-        if (ogrenci != null)
-        {
-            var basvuru = _context.Basvurular.FirstOrDefault(b => b.KursId == kursId && b.OgrenciId == ogrenci.Id);
+        if (result.Error == EnrollmentError.YetkiYok)
+            return Forbid();
 
-            if (basvuru != null)
-            {
-                _context.Basvurular.Remove(basvuru);
-                _context.SaveChanges();
-            }
-        }
-
-        return RedirectToAction("Index", "Kurs");
+        return RedirectToAction(nameof(KursController.Index), "Kurs");
     }
+
+    [HttpGet]
+    public IActionResult Basarili() => View();
 }

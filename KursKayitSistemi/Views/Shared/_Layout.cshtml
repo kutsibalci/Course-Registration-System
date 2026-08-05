@@ -26,8 +26,10 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1 align-items-center">
                         @{
-                            bool isAdmin = User.Identity != null && User.Identity.IsAuthenticated &&
-                                           (User.IsInRole("Admin") || User.Identity.Name == "Sistem Yöneticisi" || User.Identity.Name == "admin");
+                            // Role comes from the claim only. Falling back to a display-name
+                            // comparison meant any student who set their name to "admin" saw
+                            // the management menu.
+                            bool isAdmin = User.IsInRole(KursKayitSistemi.Services.Roller.Admin);
                         }
 
                         @if (!isAdmin)
@@ -53,9 +55,13 @@
                                 <span class="text-muted">Hoş geldin, <span class="fw-bold text-dark">@User.Identity.Name</span></span>
                             </li>
                             <li class="nav-item d-flex align-items-center">
-                                <a class="btn btn-outline-danger btn-sm fw-bold px-4 rounded-pill" asp-controller="Account" asp-action="Logout">
-                                    <i class="fas fa-sign-out-alt me-1"></i> Çıkış
-                                </a>
+                                @* POST rather than a link: a GET logout can be triggered by any
+                                   third-party page embedding it as an image. *@
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm fw-bold px-4 rounded-pill">
+                                        <i class="fas fa-sign-out-alt me-1"></i> Çıkış
+                                    </button>
+                                </form>
                             </li>
                         }
                         else

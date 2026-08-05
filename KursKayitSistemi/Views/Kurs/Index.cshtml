@@ -59,8 +59,9 @@
                                         <td class="align-middle">@item.Egitmen?.AdSoyad</td>
                                         <td class="align-middle text-center">
                                             @{
-                                                int basvuruSayisi = item.Basvurular != null ? item.Basvurular.Count : 0;
-                                                int kalan = item.Kontenjan - basvuruSayisi;
+                                                // Read from the maintained counter instead of loading
+                                                // every application row just to call .Count on it.
+                                                int kalan = item.KalanKontenjan;
                                             }
                                             @if (kalan > 0)
                                             {
